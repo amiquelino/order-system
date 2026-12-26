@@ -16,6 +16,20 @@
     <PackageReference Include="Aspire.Hosting.Redis" Version="13.6.5" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!--
+      Transitive pin (spec 005 fallback rule): YamlDotNet 18.1.0 has
+      https://github.com/advisories/GHSA-r5w3-c3gf-w53h (high, stack exhaustion via
+      recursive node hashing; fixed in 18.1.2). It comes only through
+      Aspire.Hosting / KubernetesClient, and no Aspire release depends on a fixed
+      version yet: 13.6.5 is the last 13.6.x and 17.0.2 still requires 18.1.0, so
+      there is no parent package to upgrade instead.
+      OrderSystem.EndToEndTests gets this through its reference to this project.
+      Remove when Aspire.Hosting depends on YamlDotNet >= 18.1.2.
+    -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
