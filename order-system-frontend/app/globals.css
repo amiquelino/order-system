@@ -64,7 +64,9 @@
     --muted-foreground: oklch(0.556 0 0);
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
+    /* Darker than the shadcn default (0.577 0.245 27.325, 4.49:1 on white): keeps
+       destructive text and buttons at AA contrast (spec 008, FR-023). */
+    --destructive: oklch(0.505 0.213 27.518);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.708 0 0);

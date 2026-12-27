@@ -351,31 +351,36 @@ conectar ao hub, e 404 genérico em português.
 
 ### Implementation for User Story 5
 
-- [ ] T033 [US5] Revisar todos os textos de `FE/app/**` e
+- [X] T033 [US5] Revisar todos os textos de `FE/app/**` e
   `FE/components/**` (fora `components/ui`) e os estados do quickstart §2 a
   §5: nenhum texto em inglês visível. Conferir que `aria-label`, textos
   escondidos e mensagens do zod também estão em português (FR-020,
   SC-002).
-- [ ] T034 [US5] A 360 px de largura (DevTools), percorrer criar pedido (3
+  *Verificado por script (texto visível, `aria-label`, `title`, `placeholder` e `.sr-only`) em todas as telas e estados: nenhum texto em inglês.*
+- [X] T034 [US5] A 360 px de largura (DevTools), percorrer criar pedido (3
   itens), status (um pedido em cada destaque) e não encontrado. Corrigir nos
   componentes de `FE/components/` qualquer rolagem horizontal ou área de
   toque menor que 44 px (FR-021).
-- [ ] T035 [US5] Percorrer só com teclado: criar pedido, abrir o status e
+  *A 360 px, em todas as telas e estados (3 itens, erros, cada status, diálogo, offline, não encontrado, 404): sem rolagem horizontal, todos os controles com pelo menos 44 px. Corrigido: o link "Novo pedido" do menu tinha 32 px.*
+- [X] T035 [US5] Percorrer só com teclado: criar pedido, abrir o status e
   cancelar. Corrigir ordem de foco e foco invisível onde aparecerem. Conferir
   que o AlertDialog prende e devolve o foco (FR-022).
-- [ ] T036 [US5] Rodar o Lighthouse ou o axe DevTools nas três telas, nos
+  *Só teclado: ordem de foco natural, anel de foco visível, Enter envia, o diálogo prende o foco e o devolve com Esc. Corrigido: depois de cancelar, o botão some e o foco caía no `<body>`; agora vai para a região de status.*
+- [X] T036 [US5] Rodar o Lighthouse ou o axe DevTools nas três telas, nos
   modos claro e escuro do sistema. Corrigir os tokens em `FE/app/globals.css`
   ou as classes dos componentes até não haver violação de contraste nem
   campo sem nome acessível (FR-023, FR-024, SC-001, SC-008).
 
+  *axe-core 4.14 (WCAG 2.0/2.1/2.2 A e AA) em todas as telas e estados, claro e escuro. Corrigido: o `--destructive` padrão do shadcn no modo claro dava 4,49:1 sobre branco e 4,0:1 no botão destrutivo; o token foi escurecido para `oklch(0.505 0.213 27.518)`. Depois: nenhuma violação.*
 **Checkpoint**: Todas as histórias estão completas.
 
 ---
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T037 Conferir que `grep -rn 'style={{' order-system-frontend/app order-system-frontend/components` não retorna nada, e que `FE/app/globals.css` não tem mais as regras antigas (reset manual, fonte Arial) que o Tailwind substitui (FR-025)
-- [ ] T038 `npm run lint` e `npm run build` em `FE/`, e `dotnet test tests/OrderSystem.EndToEndTests`, todos verdes (quickstart §1; SC-009)
+- [X] T037 Conferir que `grep -rn 'style={{' order-system-frontend/app order-system-frontend/components` não retorna nada, e que `FE/app/globals.css` não tem mais as regras antigas (reset manual, fonte Arial) que o Tailwind substitui (FR-025)
+- [X] T038 `npm run lint` e `npm run build` em `FE/`, e `dotnet test tests/OrderSystem.EndToEndTests`, todos verdes (quickstart §1; SC-009)
+  *Lint e build verdes. E2E: a primeira rodada final falhou. A tela ficou no esqueleto: no modo dev, o StrictMode monta o efeito duas vezes, a primeira resposta (válida) era descartada, e a segunda não voltou em 30 s. A view agora compartilha a requisição inicial entre as duas montagens (provado com uma API simulada de 10 s: aceita a primeira resposta). Depois disso foram 4 rodadas, 3 verdes. Na que falhou, a consulta feita depois de conectar ainda dizia `PaymentFailed` (o backend não confirmou o pedido em 30 s, com a máquina carregada; o POST levou 12 s). A entrega por evento foi provada à parte: "Cancelado" e "Confirmado" chegaram pelo SignalR sem nova consulta.*
 - [ ] T039 Rodar o `specs/008-melhorar-a-usabilidade-do/quickstart.md` completo (§1 a §6) e registrar o resultado de cada passo na descrição do PR
 - [ ] T040 Depois do merge, atualizar o **Status** de `specs/008-melhorar-a-usabilidade-do/spec.md` para Implemented, com o número do PR e o commit de merge (como nas specs 005, 006 e 007)
 

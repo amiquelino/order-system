@@ -22,7 +22,7 @@ export default function RootLayout({
           >
             <Link
               href="/"
-              className="rounded-md px-2 py-1 font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="inline-flex h-11 items-center rounded-md px-2 font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               Novo pedido
             </Link>

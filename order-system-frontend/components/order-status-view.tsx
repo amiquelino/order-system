@@ -12,7 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { canCancel } from "@/lib/order-status";
-import { getOrderStatus } from "@/lib/orders-api";
+import { getOrderStatus, type GetOrderStatusResult } from "@/lib/orders-api";
 import { ensureHubStarted, getOrderHubConnection, onHubReconnected } from "@/lib/signalr";
 
 type View =
@@ -34,14 +34,36 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
   const [attempt, setAttempt] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const versionRef = useRef(0);
+  // The first request of each attempt, shared across React StrictMode's dev-only
+  // mount → cleanup → mount. Without this the remount discards a valid response
+  // and waits on a second request; on a slow API the screen stays on the skeleton.
+  const initialRequestRef = useRef<{ attempt: number; promise: Promise<GetOrderStatusResult> } | null>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
+  const [focusStatus, setFocusStatus] = useState(false);
+
+  // After a successful cancel the dialog unmounts with the button, and Radix's
+  // FocusScope then sends focus to the (gone) trigger, i.e. <body>, on a
+  // setTimeout(0). Queue ours after it so keyboard users stay on the status (FR-022).
+  useEffect(() => {
+    if (!focusStatus) return;
+    const timer = setTimeout(() => statusRef.current?.focus(), 0);
+    return () => clearTimeout(timer);
+  }, [focusStatus]);
 
   useEffect(() => {
     let active = true;
     const hub = getOrderHubConnection();
 
-    async function load() {
+    function initialRequest() {
+      if (initialRequestRef.current?.attempt !== attempt) {
+        initialRequestRef.current = { attempt, promise: getOrderStatus(orderId) };
+      }
+      return initialRequestRef.current.promise;
+    }
+
+    async function load(request: () => Promise<GetOrderStatusResult> = () => getOrderStatus(orderId)) {
       const startedAt = versionRef.current;
-      const result = await getOrderStatus(orderId);
+      const result = await request();
       if (!active || versionRef.current !== startedAt) return false;
       if (result.kind === "ok") setView({ kind: "ready", status: result.status });
       else setView({ kind: result.kind });
@@ -59,7 +81,7 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
     const stopReconnected = onHubReconnected(() => void load());
 
     void (async () => {
-      const found = await load();
+      const found = await load(initialRequest);
       // Only connect for an order that exists (data-model "Estados da tela"), then
       // fetch once more to cover any change between the first fetch and the start.
       if (!found || !active) return;
@@ -86,6 +108,7 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
     versionRef.current += 1;
     setNotice(null);
     setView({ kind: "ready", status: "Cancelled" });
+    setFocusStatus(true);
   }
   function handleConflict() {
     setNotice("Este pedido não pode mais ser cancelado.");
@@ -137,7 +160,13 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
         <CardDescription className="font-mono break-all">{orderId}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
-        <div aria-live="polite" aria-atomic="true" className="flex flex-wrap items-center gap-2">
+        <div
+          ref={statusRef}
+          tabIndex={-1}
+          aria-live="polite"
+          aria-atomic="true"
+          className="flex flex-wrap items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
           <span className="text-sm text-muted-foreground">Status atual:</span>
           <StatusBadge status={view.status} />
         </div>
