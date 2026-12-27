@@ -56,14 +56,14 @@ da API com resultados tipados.
 
 **⚠️ CRITICAL**: Nenhuma história começa antes desta fase terminar.
 
-- [ ] T006 [P] Reescrever `FE/app/layout.tsx`:
+- [X] T006 [P] Reescrever `FE/app/layout.tsx`:
   - `<html lang="pt-BR">` e metadata com título "OrderSystem" e descrição em português.
   - Cabeçalho com o link "Novo pedido".
   - `<main>` como container com largura máxima e margens de 16 px no celular.
   - Classes Tailwind no lugar dos estilos inline.
   - **Remover** o `suppressHydrationWarning` do `<body>` (Decisão 13). O
     erro de hidratação que ele escondia é resolvido na T013.
-- [ ] T007 [P] Criar `FE/lib/orders-api.ts` com três funções que devolvem
+- [X] T007 [P] Criar `FE/lib/orders-api.ts` com três funções que devolvem
   resultados tipados, sem lançar exceções (data-model, "Contratos
   consumidos"; Decisão 9):
   - `createOrder(customerId, items)` → `{ kind: "ok", orderId } | { kind: "error" }`;
@@ -87,14 +87,14 @@ valores, provocar cada erro, derrubar a `api` e enviar.
 
 ### Implementation for User Story 1
 
-- [ ] T008 [P] [US1] Criar `FE/lib/money.ts`:
+- [X] T008 [P] [US1] Criar `FE/lib/money.ts`:
   - `toCents(price)`: arredonda para 2 casas e converte para inteiro.
   - `subtotalCents(quantity, price)`.
   - `totalCents(items)`: soma dos subtotais.
   - `formatUsd(cents)`, com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' })`.
 
   Nada de React (Decisões 4 e 12).
-- [ ] T009 [P] [US1] Criar `FE/lib/order-form-schema.ts`: um schema zod para
+- [X] T009 [P] [US1] Criar `FE/lib/order-form-schema.ts`: um schema zod para
   `{ items: [{ productName, quantity, unitPrice }] }`, com `min(1)` itens.
   - `productName`: texto sem espaços nas pontas, não vazio.
   - `quantity`: inteiro, ≥ 1, convertido do texto do campo.
@@ -102,7 +102,7 @@ valores, provocar cada erro, derrubar a `api` e enviar.
 
   As mensagens são as do data-model ("Informe o nome do produto." etc.).
   Exportar o tipo inferido (Decisão 3).
-- [ ] T010 [US1] Criar `FE/components/create-order-form.tsx` (componente
+- [X] T010 [US1] Criar `FE/components/create-order-form.tsx` (componente
   cliente) com `useForm({ resolver: zodResolver(schema), mode: "onSubmit", reValidateMode: "onChange", shouldFocusError: true })`
   e `useFieldArray`. Para cada item:
   - os campos "Nome do produto", "Quantidade" e "Preço unitário (US$)", cada
@@ -116,7 +116,8 @@ valores, provocar cada erro, derrubar a `api` e enviar.
   Layout: itens empilhados abaixo de `sm` e em grade a partir dele, e
   controles com altura mínima de 44 px (Decisão 13). Atende ao FR-001, ao
   FR-003 e ao FR-004, e à US1, cenários 1, 3, 4, 5 e 8.
-- [ ] T011 [US1] Em `FE/components/create-order-form.tsx`, acrescentar o
+  *Feito com `Controller` + `Field`/`FieldLabel`/`FieldError` (o `Form` não existe no `radix-vega`; adendo da Decisão 3). Ids dos campos vêm de `useId()` + índice: os ids do `useFieldArray` são aleatórios e quebravam a hidratação.*
+- [X] T011 [US1] Em `FE/components/create-order-form.tsx`, acrescentar o
   cliente de teste (Decisão 5):
   - gerar o `customerId` num `useEffect` depois de montar, e não no estado
     inicial;
@@ -126,7 +127,8 @@ valores, provocar cada erro, derrubar a `api` e enviar.
   - enquanto o id não existe, o envio fica desabilitado.
 
   FR-002; US1, cenário 2.
-- [ ] T012 [US1] Em `FE/components/create-order-form.tsx`, implementar o
+  *Em vez de `setState` num `useEffect` (proibido pela regra `react-hooks/set-state-in-effect` do eslint-config-next 16), o id é criado no estado inicial e só aparece depois da hidratação, via `useSyncExternalStore` (snapshot do servidor `false`). Mesmo efeito: nada aleatório no HTML do servidor, envio desabilitado até montar.*
+- [X] T012 [US1] Em `FE/components/create-order-form.tsx`, implementar o
   envio:
   - chamar `createOrder` de `FE/lib/orders-api.ts` com os preços
     arredondados (`toCents / 100`);
@@ -138,12 +140,12 @@ valores, provocar cada erro, derrubar a `api` e enviar.
     "Criando pedido…", e o rótulo normal é "Criar pedido".
 
   FR-005, FR-006, FR-007; US1, cenários 6 e 7.
-- [ ] T013 [US1] Reescrever `FE/app/page.tsx` para renderizar o título
+- [X] T013 [US1] Reescrever `FE/app/page.tsx` para renderizar o título
   "Novo pedido" e `<CreateOrderForm />`. Sem estilos inline. Conferir no
   navegador que não há aviso de hidratação no console (T006 removeu o
   `suppressHydrationWarning`).
-- [ ] T014 [US1] Validar a US1 pelo quickstart §2 (passos 1 a 7).
-- [ ] T015 [US1] Em `tests/OrderSystem.EndToEndTests/CreateOrderE2ETests.cs`,
+- [X] T014 [US1] Validar a US1 pelo quickstart §2 (passos 1 a 7).
+- [X] T015 [US1] Em `tests/OrderSystem.EndToEndTests/CreateOrderE2ETests.cs`,
   trocar os três `FillAsync("input[placeholder=...]")` por:
   - `page.GetByLabel("Nome do produto")`;
   - `page.GetByLabel("Quantidade")`;
@@ -169,7 +171,7 @@ vivo, US$ 1.500 em falha, derrubar e restaurar `notifications`.
 
 ### Implementation for User Story 2
 
-- [ ] T016 [P] [US2] Criar `FE/lib/order-status.ts` com a tabela do
+- [X] T016 [P] [US2] Criar `FE/lib/order-status.ts` com a tabela do
   data-model ("Rótulos e destaque" e "Linha do tempo"):
   - `getStatusPresentation(status)` → `{ label, variant, icon }`, que trata
     um status desconhecido como "Status desconhecido";
@@ -179,7 +181,7 @@ vivo, US$ 1.500 em falha, derrubar e restaurar `notifications`.
     PaymentFailed.
 
   Nada de React.
-- [ ] T017 [P] [US2] Em `FE/lib/signalr.ts`, ao criar a conexão (que
+- [X] T017 [P] [US2] Em `FE/lib/signalr.ts`, ao criar a conexão (que
   continua única), registrar **uma vez** `onreconnecting`, `onreconnected` e
   `onclose`. Eles atualizam o estado do módulo (`connecting`, `connected`,
   `reconnecting`, `disconnected`) e avisam os inscritos.
@@ -193,7 +195,7 @@ vivo, US$ 1.500 em falha, derrubar e restaurar `notifications`.
     "WebSocket connected".
 
   Decisão 7.
-- [ ] T018 [P] [US2] Criar `FE/components/connection-indicator.tsx`. Ele
+- [X] T018 [P] [US2] Criar `FE/components/connection-indicator.tsx`. Ele
   usa `useHubConnectionState()` e mostra um `Badge` com ícone e texto:
   - "Ao vivo";
   - "Conectando…" ou "Reconectando…", com o mesmo visual intermediário;
@@ -202,7 +204,7 @@ vivo, US$ 1.500 em falha, derrubar e restaurar `notifications`.
     recarregue a página."
 
   FR-010, FR-024.
-- [ ] T019 [P] [US2] Criar `FE/components/order-timeline.tsx`:
+- [X] T019 [P] [US2] Criar `FE/components/order-timeline.tsx`:
   - um `<ol>` a partir de `getTimeline(status)`;
   - cada etapa com ícone (lucide) e um texto escondido visualmente
     ("concluída", "atual", "próxima", "falhou", "não realizada");
@@ -211,7 +213,7 @@ vivo, US$ 1.500 em falha, derrubar e restaurar `notifications`.
   - a nota do data-model abaixo da lista.
 
   Contraste AA nos dois modos. FR-009, Decisão 10.
-- [ ] T020 [US2] Criar `FE/components/order-status-view.tsx` (componente
+- [X] T020 [US2] Criar `FE/components/order-status-view.tsx` (componente
   cliente, recebe `orderId`):
   - **Estados**: `loading` (esqueleto de `Card`), `ready`, `error` e
     `notFound`. Por enquanto, `notFound` aparece como erro simples; a T030
@@ -225,7 +227,7 @@ vivo, US$ 1.500 em falha, derrubar e restaurar `notifications`.
     `<ConnectionIndicator />`.
   - **Erro de consulta**: um `Alert` com a mensagem "Não foi possível
     carregar o pedido." e o botão "Tentar novamente".
-- [ ] T021 [US2] Em `FE/components/order-status-view.tsx`, implementar a
+- [X] T021 [US2] Em `FE/components/order-status-view.tsx`, implementar a
   regra de versão (Decisão 8; data-model "Regra de atualização"):
   - cada evento incrementa um contador de versão;
   - cada consulta anota a versão quando começa e só aplica o resultado se
@@ -233,14 +235,16 @@ vivo, US$ 1.500 em falha, derrubar e restaurar `notifications`.
   - acrescentar `onHubReconnected`, que dispara uma nova consulta.
 
   FR-011; caso de borda "evento antes da primeira consulta".
-- [ ] T022 [US2] Reescrever `FE/app/status/[id]/page.tsx`: ler o `id` com
+- [X] T022 [US2] Reescrever `FE/app/status/[id]/page.tsx`: ler o `id` com
   `useParams` e renderizar o título "Status do pedido" e
   `<OrderStatusView orderId={id} />`. Sem estilos inline.
-- [ ] T023 [US2] Validar a US2 pelo quickstart §3 (passos 1 a 3, 5 e 6).
-- [ ] T024 [US2] Validar o FR-011 e o SC-006 pelo quickstart §3, passo 4
+- [X] T023 [US2] Validar a US2 pelo quickstart §3 (passos 1 a 3, 5 e 6).
+  *Validado em 2026-12-27 com Playwright contra o AppHost local (roteiro no scratchpad): US$ 1.500 → "Falha no pagamento" com nota e `aria-current` na etapa de pagamento; US$ 50 → "Confirmado" sem botão; um pedido não altera a aba do outro (FR-013). O passo 6 (leitor de tela) fica para a T039.*
+- [X] T024 [US2] Validar o FR-011 e o SC-006 pelo quickstart §3, passo 4
   (cancelar com `curl` enquanto `notifications` está parado; depois de
   "Ao vivo", a tela mostra "Cancelado" em até 5 s).
-- [ ] T025 [US2] Em `tests/OrderSystem.EndToEndTests/CreateOrderE2ETests.cs`:
+  *Validado com `context.setOffline(true)` em vez de parar `notifications`: o indicador foi a "Reconectando…", o sistema cancelou o pedido enquanto o navegador estava sem rede, e a tela não viu. Ao voltar: "Ao vivo" em 1,9 s e "Cancelado" 21 ms depois (SC-006).*
+- [X] T025 [US2] Em `tests/OrderSystem.EndToEndTests/CreateOrderE2ETests.cs`:
   - trocar o localizador do parágrafo "Status:" pela região de status
     (`aria-live`) e a espera por "Confirmed" pela espera por
     `"Confirmado"` (timeout de 30 s mantido);
@@ -252,6 +256,7 @@ vivo, US$ 1.500 em falha, derrubar e restaurar `notifications`.
 
   FR-026, SC-005; Decisão 11.
 
+  *E2E: 1/1 passando.*
 **Checkpoint**: O fluxo principal (US1 + US2) está completo, e o E2E cobre
 o fluxo novo.
 
@@ -267,7 +272,7 @@ conferir a visibilidade nos 5 status e provocar um 409 com duas abas.
 
 ### Implementation for User Story 3
 
-- [ ] T026 [US3] Criar `FE/components/cancel-order-dialog.tsx`. Recebe
+- [X] T026 [US3] Criar `FE/components/cancel-order-dialog.tsx`. Recebe
   `orderId` e os callbacks `onCancelled`, `onConflict` e `onNotFound`.
   - **Gatilho**: um `Button` destrutivo "Cancelar pedido" abre um
     `AlertDialog` com o título "Cancelar este pedido?" e a descrição
@@ -286,7 +291,8 @@ conferir a visibilidade nos 5 status e provocar um 409 com duas abas.
     AlertDialog).
 
   FR-015, FR-016, FR-017, FR-022.
-- [ ] T027 [US3] Em `FE/components/order-status-view.tsx`, mostrar
+  *Os quatro resultados viram callbacks (`onCancelled`, `onConflict`, `onNotFound`, `onError`); as mensagens aparecem na view (T027). O diálogo fica aberto com "Cancelando…" até a API responder.*
+- [X] T027 [US3] Em `FE/components/order-status-view.tsx`, mostrar
   `<CancelOrderDialog />` só quando `canCancel(status)` (FR-014) e ligar os
   callbacks:
   - `onCancelled` define `Cancelled` e incrementa a versão;
@@ -294,9 +300,10 @@ conferir a visibilidade nos 5 status e provocar um 409 com duas abas.
   - `onNotFound` leva ao estado `notFound`.
 
   As mensagens de conflito e de erro aparecem num `Alert` acima das ações.
-- [ ] T028 [US3] Validar a US3 pelo quickstart §4 (passos 1 a 4), incluindo
+- [X] T028 [US3] Validar a US3 pelo quickstart §4 (passos 1 a 4), incluindo
   o 409 com duas abas e `notifications` parado.
 
+  *Validado: "Voltar" fecha e devolve o foco; confirmar mostra "Cancelado" e esconde o botão. 409: uma aba que descarta os eventos `OrderStatusChanged` (`routeWebSocket`) vê o pedido cancelado pelo sistema, tenta cancelar, mostra "Este pedido não pode mais ser cancelado." e consulta de novo ("Cancelado"). O passo 4 (parar `api`) fica para a T039. Achado: um pedido de US$ 1.500 só fica cancelável por ~10 s (a saga cancela depois da nova tentativa); o quickstart foi corrigido.*
 **Checkpoint**: É possível cancelar pela interface.
 
 ---
@@ -311,11 +318,11 @@ conectar ao hub, e 404 genérico em português.
 
 ### Implementation for User Story 4
 
-- [ ] T029 [P] [US4] Criar `FE/components/order-not-found.tsx`: um `Card`
+- [X] T029 [P] [US4] Criar `FE/components/order-not-found.tsx`: um `Card`
   com o título "Pedido não encontrado", o texto "Confira o endereço ou crie
   um novo pedido." e o link "Criar novo pedido" para `/`, com estilo de
   botão.
-- [ ] T030 [US4] Ligar o estado de não encontrado:
+- [X] T030 [US4] Ligar o estado de não encontrado:
   - em `FE/app/status/[id]/page.tsx`, validar se o `id` é GUID **antes** de
     renderizar a view; se não for, renderizar `<OrderNotFound />`, sem
     consultar nem conectar;
@@ -324,12 +331,13 @@ conectar ao hub, e 404 genérico em português.
     não chamar `ensureHubStarted()` nem mostrar o indicador.
 
   FR-018; US4, cenários 1 a 3; Decisão 6.
-- [ ] T031 [P] [US4] Criar `FE/app/not-found.tsx`: uma página "Página não
+- [X] T031 [P] [US4] Criar `FE/app/not-found.tsx`: uma página "Página não
   encontrada" em português com link "Criar novo pedido" (FR-019; US4,
   cenário 4).
-- [ ] T032 [US4] Validar a US4 pelo quickstart §5 (passos 1 a 3), conferindo
+- [X] T032 [US4] Validar a US4 pelo quickstart §5 (passos 1 a 3), conferindo
   na aba Rede que `/status/abc` não faz requisição à API nem ao hub.
 
+  *Validado: GUID zerado → "Pedido não encontrado" sem requisição ao hub; `/status/abc` → sem requisição à API nem ao hub; `/qualquer-coisa` → "Página não encontrada", e o link leva a "Novo pedido".*
 **Checkpoint**: Nenhum caminho termina em mensagem técnica.
 
 ---

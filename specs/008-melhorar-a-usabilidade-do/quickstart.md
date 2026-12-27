@@ -75,8 +75,16 @@ Esperado:
    pagamento" e chega a **"Confirmado"** sem recarregar. A linha do tempo
    marca as etapas como concluída, atual e próxima por texto e ícone. A
    falha aparece em destaque de alerta, com a nota de nova tentativa.
-2. **Falha permanente**: crie um pedido de **US$ 1.500**. Ele fica em
-   "Falha no pagamento" em destaque.
+2. **Falha permanente**: crie um pedido de **US$ 1.500**. Ele aparece em
+   "Falha no pagamento" em destaque, com a nota de nova tentativa. Depois
+   de cerca de 10 s, a saga tenta de novo (`RetryDelayMilliseconds` = 4 s),
+   a nova tentativa também é recusada, e o próprio sistema cancela o
+   pedido: a tela passa sozinha para **"Cancelado"**.
+
+   > **Janela curta**: um pedido de US$ 1.500 só pode ser cancelado nesses
+   > ~10 s. Para os passos que precisam dele cancelável (§3.4 e §4), abra
+   > a tela de status uma vez antes (o modo dev compila a página na
+   > primeira visita) e aja logo depois de criar o pedido.
 3. **Indicador de conexão (FR-010)**: com uma tela de status aberta e
    "Ao vivo" visível:
    - **pare `notifications`**: o indicador vira "Reconectando…";
@@ -86,7 +94,9 @@ Esperado:
 4. **Nova consulta ao reconectar (FR-011, SC-006)**: abra o status de um
    pedido de US$ 1.500, **pare `notifications`** e, com o indicador em
    "Reconectando…", cancele o pedido por outra aba ou com
-   `curl -X POST <url-da-api>/orders/<id>/cancel`. **Inicie
+   `curl -X POST <url-da-api>/orders/<id>/cancel`. Se a janela de ~10 s
+   passar, não tem problema: o cancelamento automático do sistema é a
+   mudança que a tela perde. **Inicie
    `notifications`**: em até 5 s depois de voltar a "Ao vivo", a
    primeira aba mostra "Cancelado", mesmo tendo perdido o evento.
 5. **Isolamento (FR-013)**: com dois pedidos abertos em duas abas, a mudança
@@ -106,7 +116,7 @@ Esperado:
 3. **Conflito 409 (FR-016)**:
    - **Pare `notifications`** e abra o mesmo pedido de US$ 1.500 em
      duas abas. As duas mostram o botão e não recebem eventos.
-   - Cancele na aba A.
+   - Cancele na aba A (ou espere ~10 s pelo cancelamento automático).
    - Na aba B, cancele também: aparece a mensagem amigável de que o pedido
      não pode mais ser cancelado, a tela mostra "Cancelado" (consultado de
      novo), e o botão some.
