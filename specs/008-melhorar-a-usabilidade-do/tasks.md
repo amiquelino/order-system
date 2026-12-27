@@ -41,11 +41,11 @@ Caminhos relativos à raiz do repositório. `FE/` = `order-system-frontend/`.
 **Purpose**: Tailwind v4 e shadcn/ui instalados, com o app ainda
 funcionando como antes (research, Decisões 1 e 2).
 
-- [ ] T001 Instalar `tailwindcss` e `@tailwindcss/postcss` como devDependencies em `FE/package.json` e criar `FE/postcss.config.mjs` com o plugin `@tailwindcss/postcss`, conforme `FE/node_modules/next/dist/docs/01-app/01-getting-started/11-css.md`
-- [ ] T002 Rodar `npx shadcn@latest init` em `FE/` (estilo new-york, cor base neutral). Isso gera `FE/components.json` e `FE/lib/utils.ts` (`cn`), e troca `FE/app/globals.css` por `@import "tailwindcss"` com os tokens do tema. Conferir que as dependências adicionadas são só as esperadas (clsx, tailwind-merge, class-variance-authority, lucide-react, tw-animate-css)
-- [ ] T003 Rodar `npx shadcn@latest add form input button card badge alert-dialog label alert` em `FE/`. Isso gera os 8 arquivos em `FE/components/ui/` e adiciona react-hook-form, zod, @hookform/resolvers e radix-ui. Nenhum componente a mais
-- [ ] T004 Em `FE/app/globals.css`, trocar a variante escura por classe por `@custom-variant dark (@media (prefers-color-scheme: dark));` e colocar os tokens escuros sob `@media (prefers-color-scheme: dark)`. Sem `next-themes` (Decisão 2)
-- [ ] T005 `npm run lint` e `npm run build` em `FE/` passam com os arquivos gerados. O app abre como antes. Os estilos inline ainda existem nesta fase
+- [X] T001 Instalar `tailwindcss` e `@tailwindcss/postcss` como devDependencies em `FE/package.json` e criar `FE/postcss.config.mjs` com o plugin `@tailwindcss/postcss`, conforme `FE/node_modules/next/dist/docs/01-app/01-getting-started/11-css.md`
+- [X] T002 Rodar `npx shadcn@latest init` em `FE/` (estilo new-york, cor base neutral). Isso gera `FE/components.json` e `FE/lib/utils.ts` (`cn`), e troca `FE/app/globals.css` por `@import "tailwindcss"` com os tokens do tema. Conferir que as dependências adicionadas são só as esperadas (clsx, tailwind-merge, class-variance-authority, lucide-react, tw-animate-css) — *Feito com `init -t next -b radix -p vega` (CLI 4.x); `cn` do shadcn substitui clsx + tailwind-merge (research, adendo da Decisão 1).*
+- [X] T003 Rodar `npx shadcn@latest add form input button card badge alert-dialog label alert` em `FE/`. Isso gera os 8 arquivos em `FE/components/ui/` e adiciona react-hook-form, zod, @hookform/resolvers e radix-ui. Nenhum componente a mais — *`form` não existe no `radix-vega`: adicionado `field` (+ `separator`) e instalados react-hook-form, zod e @hookform/resolvers (research, adendo da Decisão 3).*
+- [X] T004 Em `FE/app/globals.css`, trocar a variante escura por classe por `@custom-variant dark (@media (prefers-color-scheme: dark));` e colocar os tokens escuros sob `@media (prefers-color-scheme: dark)`. Sem `next-themes` (Decisão 2)
+- [X] T005 `npm run lint` e `npm run build` em `FE/` passam com os arquivos gerados. O app abre como antes. Os estilos inline ainda existem nesta fase
 
 ---
 

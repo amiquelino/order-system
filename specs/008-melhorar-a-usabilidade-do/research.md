@@ -57,6 +57,25 @@
   shadcn: mais trabalho, e o pedido fixa o shadcn/ui. Tailwind v3 com
   `tailwind.config.js`: o pedido fixa a v4.
 
+- **Adendo (implementação, T002–T003, 2026-12-27)**: O CLI 4.24 do shadcn
+  não segue mais o fluxo descrito acima.
+  - **Biblioteca e preset**: o `init` pede uma biblioteca de componentes
+    (`--base`) e um preset. O padrão, `base-nova`, usa Base UI, não Radix, e
+    carrega a fonte Geist por `next/font`. Foi usado
+    `init -t next -b radix -p vega`, que gera o estilo `radix-vega` com
+    Radix, lucide e cor base neutral.
+  - **`cn` em vez de clsx + tailwind-merge**: o `cn` vem do pacote npm
+    `cn`, publicado pelo próprio shadcn (`shadcn-ui/cn`), no lugar de clsx +
+    tailwind-merge.
+  - **Font Inter descartada**: o preset também adicionou a Inter por
+    `next/font/google` no `layout.tsx`. Isso foi descartado (Decisão 13), e
+    `--font-sans` passou a usar a pilha de fontes do sistema.
+  - **Dependências movidas**: `shadcn` (usado só pelo
+    `@import "shadcn/tailwind.css"`) e `tw-animate-css` ficaram em
+    devDependencies, porque são usados só no build do CSS.
+  - **`Form` foi substituído por `Field`**: no `radix-vega`, o item `form` do
+    registro está vazio. Ver o adendo da Decisão 3.
+
 ### Decisão 2: O dark mode segue o sistema, por media query, sem next-themes
 
 - **Decisão**: Em `globals.css`, definir
@@ -99,6 +118,26 @@
   primeiro erro, e o pedido fixa o Form. A validação nativa do navegador
   (`required`, `min`): mostra mensagens no idioma do navegador e fora do
   layout, e não atende ao FR-004.
+
+- **Adendo (implementação, 2026-12-27, decidido pela pessoa usuária)**: O
+  componente `Form` não existe mais nos estilos atuais do shadcn. No
+  `radix-vega`, `form` é um item vazio, e o estilo oferece os componentes
+  `Field`:
+  - `Field`, `FieldLabel`, `FieldError`, `FieldDescription`;
+  - `FieldGroup`, `FieldSet`, `FieldLegend`.
+
+  Eles são usados com react-hook-form (`Controller`) e zod, que agora são
+  instalados à parte. O `Form` só existe no estilo legado `new-york-v4`, e a
+  pessoa usuária escolheu `Field` + react-hook-form.
+
+  O comportamento planejado não muda: o mesmo schema zod e os mesmos modos
+  (`onSubmit` e depois `onChange`, com foco no primeiro erro). O que muda
+  é que a associação acessível passa a ser feita explicitamente em cada
+  campo:
+  - `id` no input e `htmlFor` no `FieldLabel`;
+  - `aria-invalid` e `aria-describedby` apontando para o `FieldError`.
+
+  Antes, o `FormControl` fazia isso.
 
 ### Decisão 4: Dinheiro calculado em centavos e formatado com `Intl`
 
