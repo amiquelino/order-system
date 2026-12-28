@@ -102,11 +102,16 @@ public class CreateOrderE2ETests : IClassFixture<AppHostFixture>, IAsyncLifetime
         // approves on retry, so the page really does have to live-update via
         // SignalR after navigating — a cheap order would resolve synchronously
         // before the browser even gets to the status page.
-        await page.FillAsync("input[placeholder='Product name']", productName);
-        await page.FillAsync("input[placeholder='Quantity']", "1");
-        await page.FillAsync("input[placeholder='Unit price']", "500");
+        // Located by their visible labels (spec 008, FR-001): the fields no longer
+        // have placeholders, and a label change that breaks accessibility should
+        // break this test too.
+        await page.GetByLabel("Nome do produto").FillAsync(productName);
+        await page.GetByLabel("Quantidade").FillAsync("1");
+        await page.GetByLabel("Preço unitário (US$)").FillAsync("500");
 
-        await page.ClickAsync("button:has-text('Create order')");
+        // The button stays disabled until the test customer id exists (after
+        // hydration); ClickAsync waits for it to become enabled.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Criar pedido" }).ClickAsync();
 
         // WaitUntil defaults to "Load", which also waits for the page's resources to
         // finish loading. Next.js dev-mode cold-compiles /status/[id] on this first
@@ -132,18 +137,25 @@ public class CreateOrderE2ETests : IClassFixture<AppHostFixture>, IAsyncLifetime
                 ex);
         }
 
-        var statusParagraph = page.Locator("p", new PageLocatorOptions { HasText = "Status:" });
+        // The status badge lives in the page's aria-live region (spec 008, FR-012),
+        // which is what a screen reader announces when the status changes.
+        var statusRegion = page.Locator("[aria-live='polite']", new PageLocatorOptions { HasText = "Status atual" });
 
-        // Not asserting on the intermediate "PaymentFailed" text: on this slow-to-load
-        // (dev-mode, this environment) frontend, the RabbitMQ-delayed retry can finish
-        // server-side before the browser even finishes connecting, so the DOM can go
-        // straight from "Loading..." to "Confirmed" without ever rendering the
-        // transient state. The retry having happened is implied by reaching Confirmed
-        // at all, since $500 always declines on the simulated gateway's first attempt.
+        // Not asserting on the intermediate "Falha no pagamento" text: on this
+        // slow-to-load (dev-mode, this environment) frontend, the RabbitMQ-delayed
+        // retry can finish server-side before the browser even finishes connecting,
+        // so the DOM can go straight from the loading skeleton to "Confirmado"
+        // without ever rendering the transient state. The retry having happened is
+        // implied by reaching Confirmado at all, since $500 always declines on the
+        // simulated gateway's first attempt.
         // No reload here: the RabbitMQ-delayed retry resolves in the background and
         // the frontend's existing SignalR connection pushes the new status straight in.
-        await Assertions.Expect(statusParagraph)
-            .ToContainTextAsync("Confirmed", new LocatorAssertionsToContainTextOptions { Timeout = 30_000 });
+        await Assertions.Expect(statusRegion)
+            .ToContainTextAsync("Confirmado", new LocatorAssertionsToContainTextOptions { Timeout = 30_000 });
+
+        // The connection indicator tells the person the status is live (FR-010).
+        await Assertions.Expect(page.GetByText("Ao vivo"))
+            .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
 
         // The Confirmed assertion above can theoretically pass off the page's initial
         // fetch alone, without the SignalR push ever mattering, if the RabbitMQ retry
