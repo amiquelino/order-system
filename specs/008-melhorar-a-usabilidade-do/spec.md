@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Implemented, merge no PR #24 (`caab5c5`, 2026-12-28); CI do `main` verde depois do merge (run 52406776469) e de novo depois do semver 7.8.6 (#23, `ea50080`, run 52411307496). 39/40 tarefas concluídas. Em aberto: T039 (o quickstart completo depende de dois passos manuais: ouvir a mudança de status com um leitor de tela, no §3 passo 6, e cancelar com a `api` parada no dashboard, no §4 passo 4; todo o resto foi validado com Playwright contra o AppHost e está registrado nas tarefas).
 
 **Input**: User description: "Melhorar a usabilidade do order-system-frontend
 (telas de criar pedido e de status em tempo real): labels, cliente de teste,

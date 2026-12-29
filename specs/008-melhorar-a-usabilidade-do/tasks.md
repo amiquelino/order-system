@@ -382,7 +382,8 @@ conectar ao hub, e 404 genérico em português.
 - [X] T038 `npm run lint` e `npm run build` em `FE/`, e `dotnet test tests/OrderSystem.EndToEndTests`, todos verdes (quickstart §1; SC-009)
   *Lint e build verdes. E2E: a primeira rodada final falhou. A tela ficou no esqueleto: no modo dev, o StrictMode monta o efeito duas vezes, a primeira resposta (válida) era descartada, e a segunda não voltou em 30 s. A view agora compartilha a requisição inicial entre as duas montagens (provado com uma API simulada de 10 s: aceita a primeira resposta). Depois disso foram 4 rodadas, 3 verdes. Na que falhou, a consulta feita depois de conectar ainda dizia `PaymentFailed` (o backend não confirmou o pedido em 30 s, com a máquina carregada; o POST levou 12 s). A entrega por evento foi provada à parte: "Cancelado" e "Confirmado" chegaram pelo SignalR sem nova consulta.*
 - [ ] T039 Rodar o `specs/008-melhorar-a-usabilidade-do/quickstart.md` completo (§1 a §6) e registrar o resultado de cada passo na descrição do PR
-- [ ] T040 Depois do merge, atualizar o **Status** de `specs/008-melhorar-a-usabilidade-do/spec.md` para Implemented, com o número do PR e o commit de merge (como nas specs 005, 006 e 007)
+- [X] T040 Depois do merge, atualizar o **Status** de `specs/008-melhorar-a-usabilidade-do/spec.md` para Implemented, com o número do PR e o commit de merge (como nas specs 005, 006 e 007)
+  *Feito: PR #24, merge `caab5c5` em 2026-12-28.*
 
 ---
 
